@@ -149,13 +149,9 @@ public class ProfessorResponsavelController {
         User professor = resolveUser(authentication);
 
         if (bindingResult.hasErrors()) {
-            OfferStudent os = professorResponsavelService
-                    .getEnrollmentForResponsavel(offerId, studentId, professor);
-            model.addAttribute("offerStudent", os);
+            OfferStudent os = prepareReviewErrorModel(offerId, studentId, professor, model);
             model.addAttribute("workPlan", professorResponsavelService.getWorkPlan(os));
             model.addAttribute("report", professorResponsavelService.getReport(os));
-            model.addAttribute("statusLogs", professorResponsavelService.getStatusLogs(os));
-            model.addAttribute("gradeOptions", GradeOption.values());
             return "professor/responsavel/conclude-report";
         }
 
@@ -208,12 +204,8 @@ public class ProfessorResponsavelController {
         User professor = resolveUser(authentication);
 
         if (bindingResult.hasErrors()) {
-            OfferStudent os = professorResponsavelService
-                    .getEnrollmentForResponsavel(offerId, studentId, professor);
-            model.addAttribute("offerStudent", os);
+            OfferStudent os = prepareReviewErrorModel(offerId, studentId, professor, model);
             model.addAttribute("documentation", professorResponsavelService.getDocumentation(os));
-            model.addAttribute("statusLogs", professorResponsavelService.getStatusLogs(os));
-            model.addAttribute("gradeOptions", GradeOption.values());
             model.addAttribute("returnForm", new ReturnDocumentationFormDTO());
             return "professor/responsavel/analyze-documentation";
         }
@@ -240,12 +232,8 @@ public class ProfessorResponsavelController {
         User professor = resolveUser(authentication);
 
         if (bindingResult.hasErrors()) {
-            OfferStudent os = professorResponsavelService
-                    .getEnrollmentForResponsavel(offerId, studentId, professor);
-            model.addAttribute("offerStudent", os);
+            OfferStudent os = prepareReviewErrorModel(offerId, studentId, professor, model);
             model.addAttribute("documentation", professorResponsavelService.getDocumentation(os));
-            model.addAttribute("statusLogs", professorResponsavelService.getStatusLogs(os));
-            model.addAttribute("gradeOptions", GradeOption.values());
             model.addAttribute("form", new AnalyzeDocumentationFormDTO());
             return "professor/responsavel/analyze-documentation";
         }
@@ -390,5 +378,19 @@ public class ProfessorResponsavelController {
     private User resolveUser(Authentication authentication) {
         return userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+    }
+
+    private OfferStudent prepareReviewErrorModel(
+            Long offerId,
+            Long studentId,
+            User professor,
+            Model model
+    ) {
+        OfferStudent os = professorResponsavelService
+                .getEnrollmentForResponsavel(offerId, studentId, professor);
+        model.addAttribute("offerStudent", os);
+        model.addAttribute("statusLogs", professorResponsavelService.getStatusLogs(os));
+        model.addAttribute("gradeOptions", GradeOption.values());
+        return os;
     }
 }
