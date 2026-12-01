@@ -65,7 +65,7 @@ class ApiExceptionHandlerTest {
 
         ResponseEntity<ApiErrorResponse> response = handler.handleValidation(ex, request);
 
-        verificaCorpo(response, HttpStatus.BAD_REQUEST, "Validation failed.");
+        verificaCorpo(response, HttpStatus.BAD_REQUEST, "E-mail inválido.");
         Map<String, String> erros = response.getBody().validationErrors();
         assertEquals(2, erros.size());
         assertEquals("E-mail inválido.", erros.get("email"));

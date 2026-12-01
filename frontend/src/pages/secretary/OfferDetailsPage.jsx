@@ -56,9 +56,10 @@ export default function OfferDetailsPage() {
   }
 
   async function closeOffer() {
+    if (data?.offer?.status !== 'AGUARDANDO_ENCERRAMENTO_SECRETARIO') return;
     setError(''); setMessage(''); setBusy(true);
     try {
-      await api.post(`${base}/close`, {});
+      await api.post(`${base}/close`, { confirm: true });
       setMessage('Oferta encerrada com sucesso.');
       load();
     } catch (err) {
@@ -72,6 +73,7 @@ export default function OfferDetailsPage() {
   if (!data) return <ErrorMessage>{error}</ErrorMessage>;
 
   const { offer, students } = data;
+  const canClose = offer.status === 'AGUARDANDO_ENCERRAMENTO_SECRETARIO';
 
   return (
     <div>
@@ -92,7 +94,12 @@ export default function OfferDetailsPage() {
             <StatusBadge label={offer.statusLabel} />{' '}
             <span className="muted">Responsável: {offer.responsibleProfessor?.fullName || '—'}</span>
           </div>
-          <button className="btn btn-danger btn-sm" onClick={closeOffer} disabled={busy}>
+          <button
+            className="btn btn-danger btn-sm"
+            onClick={closeOffer}
+            disabled={busy || !canClose}
+            title={canClose ? undefined : 'A oferta precisa estar aguardando encerramento do secretário.'}
+          >
             Encerrar oferta
           </button>
         </div>

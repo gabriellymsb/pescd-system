@@ -37,9 +37,13 @@ public class ApiExceptionHandler {
             validationErrors.put(fieldError.getField(), fieldError.getDefaultMessage());
         }
 
+        String message = validationErrors.values().stream()
+                .findFirst()
+                .orElse("Validation failed.");
+
         return ResponseEntity.badRequest().body(buildResponse(
                 HttpStatus.BAD_REQUEST,
-                "Validation failed.",
+                message,
                 request,
                 validationErrors
         ));
