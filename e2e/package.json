@@ -1,0 +1,17 @@
+{
+  "name": "pescd-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Testes E2E (Playwright + Page Objects) do sistema PESCD.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "install:browsers": "playwright install --with-deps chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}
