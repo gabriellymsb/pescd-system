@@ -58,7 +58,7 @@ export default function OfferDetailsPage() {
   async function closeOffer() {
     setError(''); setMessage(''); setBusy(true);
     try {
-      await api.post(`${base}/close`, {});
+      await api.post(`${base}/close`, { confirm: true });
       setMessage('Oferta encerrada com sucesso.');
       load();
     } catch (err) {
