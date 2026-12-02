@@ -862,20 +862,22 @@ class SecretaryOfferServiceTest {
     }
 
     @Test
-    @DisplayName("Importação matricula usuário que não é aluno")
-    void csvComProfessor_matriculaSemValidarPerfil() {
-        // BUG: ao contrário de addStudent, a importação não verifica se o usuário achado pelo e-mail tem perfil ALUNO
+    @DisplayName("Importação rejeita e-mail de usuário que não é aluno")
+    void csvComProfessor_rejeitaUsuarioQueNaoEAluno() {
+        // Ramo: usuário achado pelo e-mail não tem perfil ALUNO -> exceção, nada é matriculado (S.02 RN-2/RN-3, issue #31)
         ofertaExiste();
         User professor = criarUsuario(3L, "prof@ufscar.br", UserRole.PROFESSOR);
 
         when(userRepository.findByEmail("prof@ufscar.br")).thenReturn(Optional.of(professor));
-        when(offerStudentRepository.existsByOfferAndStudent(offer, professor)).thenReturn(false);
 
-        int inscritos = service.importStudentsFromCsv(1L, criarCsv("RA,NOME,EMAIL\n1,Prof,prof@ufscar.br\n"));
+        MockMultipartFile csv = criarCsv("RA,NOME,EMAIL\n1,Prof,prof@ufscar.br\n");
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.importStudentsFromCsv(1L, csv));
 
-        assertEquals(1, inscritos);
+        assertEquals("O e-mail informado pertence a um usuário que não é aluno.", ex.getMessage());
+        verify(offerStudentRepository, never()).save(any());
     }
-
+    
     @Test
     @DisplayName("Importação via API devolve quantidade e detalhes")
     void importarCsvParaApi_retornaQuantidadeEDetalhes() {
