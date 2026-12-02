@@ -5,6 +5,7 @@ import br.ufscar.pescd.dto.ApproveReportFormDTO;
 import br.ufscar.pescd.dto.OfferDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentSummaryResponse;
+import br.ufscar.pescd.dto.RejectPlanFormDTO;
 import br.ufscar.pescd.dto.RejectReportFormDTO;
 import br.ufscar.pescd.dto.ReportDetailsResponse;
 import br.ufscar.pescd.dto.SupervisorDashboardDTO;
@@ -137,6 +138,38 @@ public class SupervisorProfessorService {
             ApprovePlanFormDTO form
     ) {
         approvePlan(offerId, studentId, professor, form.getParecer());
+        return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
+    }
+
+    // Mud2 — reprova o plano de trabalho com parecer, reabrindo para novo envio
+    @Transactional
+    public void rejectPlan(Long offerId, Long studentId, User professor, RejectPlanFormDTO form) {
+
+        OfferStudent os = getEnrollmentForSupervisor(offerId, studentId, professor);
+
+        if (os.getStatus() != StudentOfferStatus.PLANO_ENVIADO) {
+            throw new IllegalArgumentException(
+                    "Ação indisponível: o status atual é \""
+                    + os.getStatus().getDisplayName() + "\".");
+        }
+
+        WorkPlan plan = getWorkPlan(os);
+        plan.setReprovacaoParecer(form.getParecer());
+        plan.setReprovadoAt(LocalDateTime.now());
+        workPlanRepository.save(plan);
+
+        changeStatus(os, StudentOfferStatus.NAO_ENVIADO,
+                "Plano de trabalho reprovado pelo professor supervisor");
+    }
+
+    @Transactional
+    public OfferStudentSummaryResponse rejectPlanForApi(
+            Long offerId,
+            Long studentId,
+            User professor,
+            RejectPlanFormDTO form
+    ) {
+        rejectPlan(offerId, studentId, professor, form);
         return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
     }
 

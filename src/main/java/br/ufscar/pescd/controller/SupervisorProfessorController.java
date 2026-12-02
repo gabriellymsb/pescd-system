@@ -2,6 +2,7 @@ package br.ufscar.pescd.controller;
 
 import br.ufscar.pescd.dto.ApprovePlanFormDTO;
 import br.ufscar.pescd.dto.ApproveReportFormDTO;
+import br.ufscar.pescd.dto.RejectPlanFormDTO;
 import br.ufscar.pescd.dto.RejectReportFormDTO;
 import br.ufscar.pescd.dto.SupervisorDashboardDTO;
 import br.ufscar.pescd.entity.*;
@@ -79,6 +80,7 @@ public class SupervisorProfessorController {
         model.addAttribute("offerStudent", os);
         model.addAttribute("workPlan", plan);
         model.addAttribute("form", new ApprovePlanFormDTO());
+        model.addAttribute("rejectForm", new RejectPlanFormDTO());
 
         return "professor/supervisor/approve-plan";
     }
@@ -101,6 +103,7 @@ public class SupervisorProfessorController {
             WorkPlan plan = supervisorProfessorService.getWorkPlan(os);
             model.addAttribute("offerStudent", os);
             model.addAttribute("workPlan", plan);
+            model.addAttribute("rejectForm", new RejectPlanFormDTO());
             return "professor/supervisor/approve-plan";
         }
 
@@ -108,6 +111,36 @@ public class SupervisorProfessorController {
 
         redirectAttributes.addFlashAttribute("successMessage",
                 "Plano de trabalho aprovado com sucesso.");
+
+        return "redirect:/professor/supervisor/dashboard";
+    }
+
+    // Mud2 — reprovar o plano de trabalho do aluno com parecer
+    @PostMapping("/ofertas/{offerId}/alunos/{studentId}/reprovar-plano")
+    public String rejectPlan(
+            @PathVariable Long offerId,
+            @PathVariable Long studentId,
+            @Valid @ModelAttribute("rejectForm") RejectPlanFormDTO rejectForm,
+            BindingResult bindingResult,
+            Model model,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+        User professor = resolveUser(authentication);
+
+        if (bindingResult.hasErrors()) {
+            OfferStudent os = supervisorProfessorService
+                    .getEnrollmentForSupervisor(offerId, studentId, professor);
+            model.addAttribute("offerStudent", os);
+            model.addAttribute("workPlan", supervisorProfessorService.getWorkPlan(os));
+            model.addAttribute("form", new ApprovePlanFormDTO());
+            return "professor/supervisor/approve-plan";
+        }
+
+        supervisorProfessorService.rejectPlan(offerId, studentId, professor, rejectForm);
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Plano de trabalho reprovado e reaberto para novo envio do aluno.");
 
         return "redirect:/professor/supervisor/dashboard";
     }

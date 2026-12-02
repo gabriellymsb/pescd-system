@@ -255,6 +255,35 @@ class ValidacaoDtoTest {
         return f;
     }
 
+    // PCE (Mud2): parecer de reprovação de plano -> nulo, vazio e só espaços inválidos; preenchido válido
+    @Test
+    @DisplayName("Parecer de reprovação de plano em branco é rejeitado")
+    void reprovacaoPlanoSemParecer_umaViolacaoPorParticao() {
+
+        RejectPlanFormDTO nulo = reprovacaoPlano(null);
+        RejectPlanFormDTO vazio = reprovacaoPlano("");
+        RejectPlanFormDTO espacos = reprovacaoPlano("   ");
+
+        assertEquals(1, validator.validate(nulo).size());
+        assertEquals(1, validator.validate(vazio).size());
+        assertEquals(1, validator.validate(espacos).size());
+    }
+
+    @Test
+    @DisplayName("Parecer de reprovação de plano preenchido é aceito")
+    void reprovacaoPlanoComParecer_semViolacoes() {
+
+        RejectPlanFormDTO form = reprovacaoPlano("Corrigir cronograma");
+
+        assertTrue(validator.validate(form).isEmpty());
+    }
+
+    RejectPlanFormDTO reprovacaoPlano(String parecer) {
+        RejectPlanFormDTO f = new RejectPlanFormDTO();
+        f.setParecer(parecer);
+        return f;
+    }
+
     // PCE (Mud3): parecer de reprovação de relatório -> nulo, vazio e só espaços inválidos; preenchido válido
     @Test
     @DisplayName("Parecer de reprovação de relatório em branco é rejeitado")

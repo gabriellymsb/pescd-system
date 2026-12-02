@@ -17,6 +17,7 @@ export default function SupervisorEnrollmentPage() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [planParecer, setPlanParecer] = useState('');
+  const [rejectPlanParecer, setRejectPlanParecer] = useState('');
   const [reportForm, setReportForm] = useState({ parecer: '', frequencia: '', notaSugestao: '' });
   const [rejectParecer, setRejectParecer] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,6 +45,17 @@ export default function SupervisorEnrollmentPage() {
       await api.post(`${base}/work-plan/approve`, { parecer: planParecer });
       setMessage('Plano de trabalho aprovado.');
       setPlanParecer('');
+      await load();
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+
+  async function rejectPlan(event) {
+    event.preventDefault();
+    setError(''); setMessage(''); setBusy(true);
+    try {
+      await api.post(`${base}/work-plan/reject`, { parecer: rejectPlanParecer });
+      setMessage('Plano de trabalho reprovado e reaberto para o aluno.');
+      setRejectPlanParecer('');
       await load();
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
@@ -135,6 +147,25 @@ export default function SupervisorEnrollmentPage() {
                 placeholder="Descreva seu parecer sobre o plano de trabalho…" required />
             </div>
             <button className="btn" type="submit" disabled={busy}>✓ Aprovar plano</button>
+          </form>
+        </div>
+      )}
+
+      {/* Mud2 — reprovar plano */}
+      {status === 'PLANO_ENVIADO' && (
+        <div className="card" style={{ maxWidth: 720 }}>
+          <SectionTitle>Reprovar plano (Mud2)</SectionTitle>
+          <p className="muted" style={{ marginBottom: 12 }}>
+            Se o plano estiver inadequado, reprove-o com um parecer. O envio do plano será reaberto para o aluno.
+          </p>
+          <form onSubmit={rejectPlan}>
+            <div className="form-group">
+              <label>Parecer da reprovação *</label>
+              <textarea rows={4} value={rejectPlanParecer}
+                onChange={(e) => setRejectPlanParecer(e.target.value)}
+                placeholder="Descreva o motivo da reprovação para correção pelo aluno…" required />
+            </div>
+            <button className="btn btn-ghost" type="submit" disabled={busy}>✕ Reprovar plano</button>
           </form>
         </div>
       )}

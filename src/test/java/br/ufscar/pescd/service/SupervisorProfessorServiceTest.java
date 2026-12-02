@@ -5,6 +5,7 @@ import br.ufscar.pescd.dto.ApproveReportFormDTO;
 import br.ufscar.pescd.dto.OfferDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentSummaryResponse;
+import br.ufscar.pescd.dto.RejectPlanFormDTO;
 import br.ufscar.pescd.dto.RejectReportFormDTO;
 import br.ufscar.pescd.dto.ReportDetailsResponse;
 import br.ufscar.pescd.dto.SupervisorDashboardDTO;
@@ -92,6 +93,12 @@ class SupervisorProfessorServiceTest {
         f.setParecer("Bom relatório");
         f.setFrequencia(88);
         f.setNotaSugestao(GradeOption.B);
+        return f;
+    }
+
+    private RejectPlanFormDTO criarRejectPlanForm() {
+        RejectPlanFormDTO f = new RejectPlanFormDTO();
+        f.setParecer("Plano inadequado, favor revisar.");
         return f;
     }
 
@@ -284,6 +291,69 @@ class SupervisorProfessorServiceTest {
 
         assertSame(resumo, resultado);
         assertEquals("ok", plano.getSupervisorParecer());
+    }
+
+    // Mud2 — reprovação de plano de trabalho
+    @Test
+    @DisplayName("Reprova plano com parecer e reabre para novo envio")
+    void planoEnviado_reprovaPlanoComSucesso() {
+        // Ramo: status PLANO_ENVIADO e plano existe -> reprova e volta para NAO_ENVIADO
+        WorkPlan plano = new WorkPlan();
+        when(workPlanRepository.findByOfferStudent(os)).thenReturn(Optional.of(plano));
+
+        service.rejectPlan(10L, 2L, supervisor, criarRejectPlanForm());
+
+        assertEquals("Plano inadequado, favor revisar.", plano.getReprovacaoParecer());
+        assertNotNull(plano.getReprovadoAt());
+        assertEquals(StudentOfferStatus.NAO_ENVIADO, os.getStatus());
+        verify(workPlanRepository, times(1)).save(plano);
+        verify(statusChangeLogRepository, times(1)).save(argThat(log ->
+                log.getPreviousStatus() == StudentOfferStatus.PLANO_ENVIADO
+                        && log.getNewStatus() == StudentOfferStatus.NAO_ENVIADO
+                        && "Plano de trabalho reprovado pelo professor supervisor".equals(log.getDescription())));
+    }
+
+    @Test
+    @DisplayName("Reprovação de plano rejeitada quando status não é PLANO_ENVIADO")
+    void statusInvalido_rejeitaReprovacaoPlano() {
+        // Ramo: status != PLANO_ENVIADO -> exceção, nada salvo
+        os.setStatus(StudentOfferStatus.PLANO_APROVADO);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.rejectPlan(10L, 2L, supervisor, criarRejectPlanForm()));
+
+        assertEquals("Ação indisponível: o status atual é \"Plano aprovado\".", ex.getMessage());
+        verify(workPlanRepository, never()).save(any());
+        verify(statusChangeLogRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Reprovação falha quando plano não é encontrado")
+    void planoNaoEncontrado_rejeitaReprovacaoPlano() {
+        // Ramo: plano não encontrado -> exceção, status inalterado
+        when(workPlanRepository.findByOfferStudent(os)).thenReturn(Optional.empty());
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.rejectPlan(10L, 2L, supervisor, criarRejectPlanForm()));
+
+        assertEquals("Plano de trabalho não encontrado.", ex.getMessage());
+        assertEquals(StudentOfferStatus.PLANO_ENVIADO, os.getStatus());
+    }
+
+    @Test
+    @DisplayName("Reprovar plano pela API retorna o resumo atualizado")
+    void reprovarPlanoViaApi_retornaResumo() {
+        // Ramo: rejectPlanForApi -> rejectPlan + toOfferStudentSummary
+        WorkPlan plano = new WorkPlan();
+        when(workPlanRepository.findByOfferStudent(os)).thenReturn(Optional.of(plano));
+        OfferStudentSummaryResponse resumo = mock(OfferStudentSummaryResponse.class);
+        when(offerApiMapper.toOfferStudentSummary(os)).thenReturn(resumo);
+
+        OfferStudentSummaryResponse resultado =
+                service.rejectPlanForApi(10L, 2L, supervisor, criarRejectPlanForm());
+
+        assertSame(resumo, resultado);
+        assertEquals("Plano inadequado, favor revisar.", plano.getReprovacaoParecer());
     }
 
     @Test

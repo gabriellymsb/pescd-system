@@ -300,6 +300,8 @@ class StudentOfferServiceTest {
         // Ramo: plano anterior existe -> delete do fid antigo antes do store
         WorkPlan existente = new WorkPlan();
         existente.setFileFid("1,old");
+        existente.setReprovacaoParecer("Parecer anterior");
+        existente.setReprovadoAt(LocalDateTime.now());
         when(userRepository.findById(50L)).thenReturn(Optional.of(criarProfessor(50L)));
         when(workPlanRepository.findByOfferStudent(enrollment)).thenReturn(Optional.of(existente));
         when(storageService.store(any(), any(), any())).thenReturn("2,new");
@@ -309,6 +311,9 @@ class StudentOfferServiceTest {
         verify(storageService, times(1)).delete("1,old");
         verify(storageService, times(1)).store(PDF, "plano.pdf", "application/pdf");
         assertEquals("2,new", existente.getFileFid());
+        // Mud2: o reenvio limpa a reprovação anterior
+        assertNull(existente.getReprovacaoParecer());
+        assertNull(existente.getReprovadoAt());
     }
 
     @Test
