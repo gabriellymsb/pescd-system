@@ -157,6 +157,8 @@ public class StudentOfferService {
         workPlan.setFileName(form.getFile().getOriginalFilename());
         workPlan.setContentType(form.getFile().getContentType());
         workPlan.setFileFid(replaceStoredFile(workPlan.getFileFid(), form.getFile(), content));
+        workPlan.setReprovacaoParecer(null);
+        workPlan.setReprovadoAt(null);
         workPlanRepository.save(workPlan);
 
         enrollment.setSupervisor(supervisor);

@@ -5,6 +5,7 @@ import br.ufscar.pescd.dto.ApproveReportFormDTO;
 import br.ufscar.pescd.dto.OfferDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentDetailsResponse;
 import br.ufscar.pescd.dto.OfferStudentSummaryResponse;
+import br.ufscar.pescd.dto.RejectPlanFormDTO;
 import br.ufscar.pescd.dto.RejectReportFormDTO;
 import br.ufscar.pescd.dto.ReportDetailsResponse;
 import br.ufscar.pescd.dto.WorkPlanDetailsResponse;
@@ -111,6 +112,20 @@ class SupervisorProfessorApiControllerTest {
         when(service.approvePlanForApi(1L, 2L, professor, form)).thenReturn(resumo);
 
         OfferStudentSummaryResponse resultado = controller.approvePlan(1L, 2L, form, auth);
+
+        assertSame(resumo, resultado);
+    }
+
+    // Mud2 — Caminho: POST reprovar plano -> delega ao service com o form
+    @Test
+    @DisplayName("Reprova o plano de trabalho")
+    void rejectPlan_delegaAoService() {
+
+        RejectPlanFormDTO form = new RejectPlanFormDTO();
+        OfferStudentSummaryResponse resumo = mock(OfferStudentSummaryResponse.class);
+        when(service.rejectPlanForApi(1L, 2L, professor, form)).thenReturn(resumo);
+
+        OfferStudentSummaryResponse resultado = controller.rejectPlan(1L, 2L, form, auth);
 
         assertSame(resumo, resultado);
     }

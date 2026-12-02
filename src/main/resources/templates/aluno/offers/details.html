@@ -148,6 +148,12 @@
         <p><strong th:text="#{studentOfferDetails.label.course}">Curso:</strong> <span th:text="${workPlan.disciplineCourse}"></span></p>
         <p><strong th:text="#{studentOfferDetails.label.supervisor}">Professor supervisor:</strong>
             <span th:text="${enrollment.supervisor != null ? enrollment.supervisor.fullName : '-'}"></span></p>
+        <div th:if="${workPlan.reprovacaoParecer != null}" class="documentation-returned">
+            <p><strong th:text="#{studentOfferDetails.planRejected.title}">Plano reprovado pelo professor supervisor</strong></p>
+            <p th:text="${workPlan.reprovacaoParecer}"></p>
+            <p><strong th:text="#{studentOfferDetails.planRejected.date}">Reprovado em</strong>
+                <span th:text="${#temporals.format(workPlan.reprovadoAt, 'dd/MM/yyyy HH:mm')}"></span></p>
+        </div>
         <p><a class="secondary" th:href="@{/aluno/ofertas/{id}/plano/arquivo(id=${enrollment.id})}"
               target="_blank" th:text="#{studentOfferDetails.openPlanPdf}">Abrir PDF do plano</a></p>
     </div>

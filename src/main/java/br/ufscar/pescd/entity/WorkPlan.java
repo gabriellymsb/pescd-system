@@ -53,6 +53,17 @@ public class WorkPlan {
     /** Timestamp da aprovação pelo supervisor (PS.02). */
     private LocalDateTime supervisorApprovedAt;
 
+    // -------------------------------------------------------------------------
+    // Reprovação pelo Professor Supervisor (Mud2)
+    // -------------------------------------------------------------------------
+
+    /** Parecer de reprovação do supervisor para reabertura do envio do plano (Mud2). */
+    @Column(columnDefinition = "TEXT")
+    private String reprovacaoParecer;
+
+    /** Timestamp da reprovação pelo supervisor (Mud2). */
+    private LocalDateTime reprovadoAt;
+
     @PrePersist
     protected void onCreate() {
         this.submittedAt = LocalDateTime.now();

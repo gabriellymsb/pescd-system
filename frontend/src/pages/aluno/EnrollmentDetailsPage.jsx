@@ -71,6 +71,12 @@ export default function EnrollmentDetailsPage() {
                 <dt>Aprovado em</dt><dd>{formatDateTime(workPlan.supervisorApprovedAt)}</dd>
               </>
             )}
+            {workPlan.reprovacaoParecer && (
+              <>
+                <dt>Reprovado pelo supervisor</dt><dd>{workPlan.reprovacaoParecer}</dd>
+                <dt>Reprovado em</dt><dd>{formatDateTime(workPlan.reprovadoAt)}</dd>
+              </>
+            )}
           </dl>
         )}
       </FileCard>

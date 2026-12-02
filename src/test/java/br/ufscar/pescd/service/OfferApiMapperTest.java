@@ -468,6 +468,21 @@ class OfferApiMapperTest {
     }
 
     @Test
+    @DisplayName("Mapeia plano reprovado com parecer e data de reprovação")
+    void planoReprovado_mapeiaParecerEData() {
+        // Ramo (Mud2): reprovacaoParecer e reprovadoAt presentes
+        LocalDateTime agora = LocalDateTime.now();
+        WorkPlan plano = new WorkPlan();
+        plano.setReprovacaoParecer("Ajustar cronograma");
+        plano.setReprovadoAt(agora);
+
+        WorkPlanDetailsResponse resultado = mapper.toWorkPlanDetails(plano);
+
+        assertEquals("Ajustar cronograma", resultado.reprovacaoParecer());
+        assertEquals(agora, resultado.reprovadoAt());
+    }
+
+    @Test
     @DisplayName("Mapeia relatório com notas de supervisor e responsável")
     void relatorioComNotas_mapeiaRotulos() {
         // Ramo: supervisorNotaSugestao e responsavelNota presentes -> rótulos
