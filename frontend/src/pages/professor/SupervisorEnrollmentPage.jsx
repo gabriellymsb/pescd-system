@@ -142,8 +142,8 @@ export default function SupervisorEnrollmentPage() {
           <SectionTitle>Parecer do supervisor (PS.02 — aprovar plano)</SectionTitle>
           <form onSubmit={approvePlan}>
             <div className="form-group">
-              <label>Parecer *</label>
-              <textarea rows={4} value={planParecer} onChange={(e) => setPlanParecer(e.target.value)}
+              <label htmlFor="planParecer">Parecer *</label>
+              <textarea id="planParecer" rows={4} value={planParecer} onChange={(e) => setPlanParecer(e.target.value)}
                 placeholder="Descreva seu parecer sobre o plano de trabalho…" required />
             </div>
             <button className="btn" type="submit" disabled={busy}>✓ Aprovar plano</button>
@@ -160,8 +160,8 @@ export default function SupervisorEnrollmentPage() {
           </p>
           <form onSubmit={rejectPlan}>
             <div className="form-group">
-              <label>Parecer da reprovação *</label>
-              <textarea rows={4} value={rejectPlanParecer}
+              <label htmlFor="rejectPlanParecer">Parecer da reprovação *</label>
+              <textarea id="rejectPlanParecer" rows={4} value={rejectPlanParecer}
                 onChange={(e) => setRejectPlanParecer(e.target.value)}
                 placeholder="Descreva o motivo da reprovação para correção pelo aluno…" required />
             </div>
@@ -176,20 +176,20 @@ export default function SupervisorEnrollmentPage() {
           <SectionTitle>Parecer do supervisor (PS.03 — aprovar relatório)</SectionTitle>
           <form onSubmit={approveReport}>
             <div className="form-group">
-              <label>Parecer *</label>
-              <textarea rows={4} value={reportForm.parecer}
+              <label htmlFor="reportParecer">Parecer *</label>
+              <textarea id="reportParecer" rows={4} value={reportForm.parecer}
                 onChange={(e) => setReportForm((p) => ({ ...p, parecer: e.target.value }))}
                 placeholder="Descreva seu parecer sobre o relatório final…" required />
             </div>
             <div className="form-row">
               <div className="form-group">
-                <label>Frequência confirmada (%) *</label>
-                <input type="number" min="0" max="100" value={reportForm.frequencia}
+                <label htmlFor="reportFrequencia">Frequência confirmada (%) *</label>
+                <input id="reportFrequencia" type="number" min="0" max="100" value={reportForm.frequencia}
                   onChange={(e) => setReportForm((p) => ({ ...p, frequencia: e.target.value }))} required />
               </div>
               <div className="form-group">
-                <label>Sugestão de nota *</label>
-                <select value={reportForm.notaSugestao}
+                <label htmlFor="reportNotaSugestao">Sugestão de nota *</label>
+                <select id="reportNotaSugestao" value={reportForm.notaSugestao}
                   onChange={(e) => setReportForm((p) => ({ ...p, notaSugestao: e.target.value }))} required>
                   <option value="">— Selecione —</option>
                   {GRADE_OPTIONS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
@@ -210,8 +210,8 @@ export default function SupervisorEnrollmentPage() {
           </p>
           <form onSubmit={rejectReport}>
             <div className="form-group">
-              <label>Parecer da reprovação *</label>
-              <textarea rows={4} value={rejectParecer}
+              <label htmlFor="rejectReportParecer">Parecer da reprovação *</label>
+              <textarea id="rejectReportParecer" rows={4} value={rejectParecer}
                 onChange={(e) => setRejectParecer(e.target.value)}
                 placeholder="Descreva o motivo da reprovação para correção pelo aluno…" required />
             </div>
