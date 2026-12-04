@@ -53,9 +53,7 @@ public class StudentOfferService {
         this.storageService = storageService;
     }
 
-    // ------------------------------------------------------------------------
     // AL.01 a AL.04 - métodos que expõem o fluxo do aluno como REST API.
-    // ------------------------------------------------------------------------
 
     @Transactional(readOnly = true)
     public List<StudentOfferSummaryResponse> listEnrollmentsForApi(String username) {

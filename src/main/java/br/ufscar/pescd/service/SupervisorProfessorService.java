@@ -45,9 +45,7 @@ public class SupervisorProfessorService {
         this.offerApiMapper = offerApiMapper;
     }
 
-    // -------------------------------------------------------------------------
     // PS.01 — Dashboard
-    // -------------------------------------------------------------------------
 
     @Transactional(readOnly = true)
     public List<SupervisorDashboardDTO> getDashboard(User professor) {
@@ -80,9 +78,7 @@ public class SupervisorProfessorService {
         return offerApiMapper.toOfferStudentDetails(os);
     }
 
-    // -------------------------------------------------------------------------
     // PS.02 — Aprovar Plano de Trabalho
-    // -------------------------------------------------------------------------
 
     @Transactional(readOnly = true)
     public OfferStudent getEnrollmentForSupervisor(Long offerId, Long studentId, User professor) {
@@ -173,9 +169,7 @@ public class SupervisorProfessorService {
         return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
     }
 
-    // -------------------------------------------------------------------------
     // PS.03 — Aprovar Relatório
-    // -------------------------------------------------------------------------
 
     @Transactional(readOnly = true)
     public Report getReport(OfferStudent offerStudent) {
@@ -259,9 +253,7 @@ public class SupervisorProfessorService {
         return offerApiMapper.toOfferStudentSummary(getEnrollmentForSupervisor(offerId, studentId, professor));
     }
 
-    // -------------------------------------------------------------------------
     // Utilitário — log de status
-    // -------------------------------------------------------------------------
 
     private void changeStatus(OfferStudent os, StudentOfferStatus newStatus, String description) {
         StatusChangeLog log = new StatusChangeLog();

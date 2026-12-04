@@ -41,9 +41,7 @@ public class SupervisorProfessorController {
         this.storageService = storageService;
     }
 
-    // -------------------------------------------------------------------------
     // PS.01 — Dashboard
-    // -------------------------------------------------------------------------
 
     @GetMapping("/dashboard")
     public String dashboard(Model model, Authentication authentication) {
@@ -59,9 +57,8 @@ public class SupervisorProfessorController {
         return "professor/supervisor/dashboard";
     }
 
-    // -------------------------------------------------------------------------
+
     // PS.02 — Aprovar Plano de Trabalho
-    // -------------------------------------------------------------------------
 
     @GetMapping("/ofertas/{offerId}/alunos/{studentId}/aprovar-plano")
     public String approvePlanForm(
@@ -132,9 +129,7 @@ public class SupervisorProfessorController {
         return "redirect:/professor/supervisor/dashboard";
     }
 
-    // -------------------------------------------------------------------------
     // Download do PDF do plano (usado nas telas PS.02 e PS.03)
-    // -------------------------------------------------------------------------
 
     @GetMapping("/ofertas/{offerId}/alunos/{studentId}/plano/download")
     @ResponseBody
@@ -157,9 +152,7 @@ public class SupervisorProfessorController {
                 .body(storageService.read(plan.getFileFid()));
     }
 
-    // -------------------------------------------------------------------------
     // PS.03 — Aprovar Relatório
-    // -------------------------------------------------------------------------
 
     @GetMapping("/ofertas/{offerId}/alunos/{studentId}/aprovar-relatorio")
     public String approveReportForm(
@@ -234,9 +227,7 @@ public class SupervisorProfessorController {
         return "redirect:/professor/supervisor/dashboard";
     }
 
-    // -------------------------------------------------------------------------
     // Download do PDF do relatório (PS.03)
-    // -------------------------------------------------------------------------
 
     @GetMapping("/ofertas/{offerId}/alunos/{studentId}/relatorio/download")
     @ResponseBody
@@ -259,9 +250,7 @@ public class SupervisorProfessorController {
                 .body(storageService.read(report.getFileFid()));
     }
 
-    // -------------------------------------------------------------------------
     // Utilitário
-    // -------------------------------------------------------------------------
 
     /**
      * Monta os atributos comuns da tela approve-plan (PS.02 / Mud2):
