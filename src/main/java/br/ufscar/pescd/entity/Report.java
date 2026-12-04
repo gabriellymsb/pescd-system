@@ -41,9 +41,7 @@ public class Report {
     @Column(nullable = false, updatable = false)
     private LocalDateTime submittedAt;
 
-    // -------------------------------------------------------------------------
     // PS.03 — campos preenchidos pelo Professor Supervisor
-    // -------------------------------------------------------------------------
 
     /** Parecer do supervisor sobre o relatório (PS.03). */
     @Column(columnDefinition = "TEXT")
@@ -59,9 +57,7 @@ public class Report {
     /** Timestamp da aprovação pelo supervisor (PS.03). */
     private LocalDateTime supervisorApprovedAt;
 
-    // -------------------------------------------------------------------------
     // Reprovação pelo Professor Supervisor (Mud3)
-    // -------------------------------------------------------------------------
 
     /** Parecer de reprovação do supervisor para reabertura de envio (Mud3). */
     @Column(columnDefinition = "TEXT")
@@ -70,9 +66,7 @@ public class Report {
     /** Timestamp da reprovação pelo supervisor (Mud3). */
     private LocalDateTime reprovadoAt;
 
-    // -------------------------------------------------------------------------
     // PR.01 — campos preenchidos pelo Professor Responsável
-    // -------------------------------------------------------------------------
 
     /** Parecer do professor responsável sobre o relatório (PR.01). */
     @Column(columnDefinition = "TEXT")
