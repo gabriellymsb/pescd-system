@@ -72,13 +72,7 @@ public class SupervisorProfessorController {
     ) {
         User professor = resolveUser(authentication);
 
-        OfferStudent os = supervisorProfessorService
-                .getEnrollmentForSupervisor(offerId, studentId, professor);
-
-        WorkPlan plan = supervisorProfessorService.getWorkPlan(os);
-
-        model.addAttribute("offerStudent", os);
-        model.addAttribute("workPlan", plan);
+        preparePlanModel(offerId, studentId, professor, model);
         model.addAttribute("form", new ApprovePlanFormDTO());
         model.addAttribute("rejectForm", new RejectPlanFormDTO());
 
@@ -98,11 +92,7 @@ public class SupervisorProfessorController {
         User professor = resolveUser(authentication);
 
         if (bindingResult.hasErrors()) {
-            OfferStudent os = supervisorProfessorService
-                    .getEnrollmentForSupervisor(offerId, studentId, professor);
-            WorkPlan plan = supervisorProfessorService.getWorkPlan(os);
-            model.addAttribute("offerStudent", os);
-            model.addAttribute("workPlan", plan);
+            preparePlanModel(offerId, studentId, professor, model);
             model.addAttribute("rejectForm", new RejectPlanFormDTO());
             return "professor/supervisor/approve-plan";
         }
@@ -129,10 +119,7 @@ public class SupervisorProfessorController {
         User professor = resolveUser(authentication);
 
         if (bindingResult.hasErrors()) {
-            OfferStudent os = supervisorProfessorService
-                    .getEnrollmentForSupervisor(offerId, studentId, professor);
-            model.addAttribute("offerStudent", os);
-            model.addAttribute("workPlan", supervisorProfessorService.getWorkPlan(os));
+            preparePlanModel(offerId, studentId, professor, model);
             model.addAttribute("form", new ApprovePlanFormDTO());
             return "professor/supervisor/approve-plan";
         }
@@ -183,20 +170,11 @@ public class SupervisorProfessorController {
     ) {
         User professor = resolveUser(authentication);
 
-        OfferStudent os = supervisorProfessorService
-                .getEnrollmentForSupervisor(offerId, studentId, professor);
-
-        WorkPlan plan = supervisorProfessorService.getWorkPlan(os);
-        Report report  = supervisorProfessorService.getReport(os);
+        Report report = prepareReportModel(offerId, studentId, professor, model);
 
         ApproveReportFormDTO form = new ApproveReportFormDTO();
         form.setFrequencia(report.getFrequency());   // pré-preenchido com valor do aluno
 
-        model.addAttribute("offerStudent", os);
-        model.addAttribute("workPlan", plan);
-        model.addAttribute("report", report);
-        model.addAttribute("statusLogs", supervisorProfessorService.getStatusLogs(os));
-        model.addAttribute("gradeOptions", GradeOption.values());
         model.addAttribute("form", form);
         model.addAttribute("rejectForm", new RejectReportFormDTO());
 
@@ -216,13 +194,7 @@ public class SupervisorProfessorController {
         User professor = resolveUser(authentication);
 
         if (bindingResult.hasErrors()) {
-            OfferStudent os = supervisorProfessorService
-                    .getEnrollmentForSupervisor(offerId, studentId, professor);
-            model.addAttribute("offerStudent", os);
-            model.addAttribute("workPlan", supervisorProfessorService.getWorkPlan(os));
-            model.addAttribute("report", supervisorProfessorService.getReport(os));
-            model.addAttribute("statusLogs", supervisorProfessorService.getStatusLogs(os));
-            model.addAttribute("gradeOptions", GradeOption.values());
+            prepareReportModel(offerId, studentId, professor, model);
             model.addAttribute("rejectForm", new RejectReportFormDTO());
             return "professor/supervisor/approve-report";
         }
@@ -249,13 +221,7 @@ public class SupervisorProfessorController {
         User professor = resolveUser(authentication);
 
         if (bindingResult.hasErrors()) {
-            OfferStudent os = supervisorProfessorService
-                    .getEnrollmentForSupervisor(offerId, studentId, professor);
-            model.addAttribute("offerStudent", os);
-            model.addAttribute("workPlan", supervisorProfessorService.getWorkPlan(os));
-            model.addAttribute("report", supervisorProfessorService.getReport(os));
-            model.addAttribute("statusLogs", supervisorProfessorService.getStatusLogs(os));
-            model.addAttribute("gradeOptions", GradeOption.values());
+            prepareReportModel(offerId, studentId, professor, model);
             model.addAttribute("form", new ApproveReportFormDTO());
             return "professor/supervisor/approve-report";
         }
@@ -296,6 +262,34 @@ public class SupervisorProfessorController {
     // -------------------------------------------------------------------------
     // Utilitário
     // -------------------------------------------------------------------------
+
+    /**
+     * Monta os atributos comuns da tela approve-plan (PS.02 / Mud2):
+     * matrícula e plano de trabalho. Usado no GET e na reexibição com erro.
+     */
+    private void preparePlanModel(Long offerId, Long studentId, User professor, Model model) {
+        OfferStudent os = supervisorProfessorService
+                .getEnrollmentForSupervisor(offerId, studentId, professor);
+        model.addAttribute("offerStudent", os);
+        model.addAttribute("workPlan", supervisorProfessorService.getWorkPlan(os));
+    }
+
+    /**
+     * Monta os atributos comuns da tela approve-report (PS.03 / Mud3):
+     * matrícula, plano, relatório, histórico e opções de nota.
+     * Retorna o relatório para o GET pré-preencher a frequência.
+     */
+    private Report prepareReportModel(Long offerId, Long studentId, User professor, Model model) {
+        OfferStudent os = supervisorProfessorService
+                .getEnrollmentForSupervisor(offerId, studentId, professor);
+        Report report = supervisorProfessorService.getReport(os);
+        model.addAttribute("offerStudent", os);
+        model.addAttribute("workPlan", supervisorProfessorService.getWorkPlan(os));
+        model.addAttribute("report", report);
+        model.addAttribute("statusLogs", supervisorProfessorService.getStatusLogs(os));
+        model.addAttribute("gradeOptions", GradeOption.values());
+        return report;
+    }
 
     private User resolveUser(Authentication authentication) {
         return userRepository.findByUsername(authentication.getName())
