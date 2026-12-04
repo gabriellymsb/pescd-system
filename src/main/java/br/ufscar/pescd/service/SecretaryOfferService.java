@@ -178,16 +178,7 @@ public class SecretaryOfferService {
         Offer offer = getOffer(offerId);
         ensureOfferIsEditable(offer);
 
-        User student = userRepository.findByEmail(form.getEmail()).orElse(null);
-
-        if (student == null) {
-            if (userRepository.existsByUsername(form.getEmail())) {
-                throw new IllegalArgumentException("Já existe um usuário com este e-mail.");
-            }
-            student = createStudentAccount(form.getFullName(), form.getEmail(), form.getRa());
-        } else if (student.getRole() != UserRole.ALUNO) {
-            throw new IllegalArgumentException("O e-mail informado pertence a um usuário que não é aluno.");
-        }
+        User student = findOrCreateStudent(form.getFullName(), form.getEmail(), form.getRa());
 
         if (!enroll(offer, student)) {
             throw new IllegalArgumentException("Este aluno já está inscrito nesta oferta.");
@@ -220,9 +211,8 @@ public class SecretaryOfferService {
                 }
 
                 CsvStudentRow row = parseCsvStudentRow(line, lineNumber);
-                User student = userRepository.findByEmail(row.email())
-                        .orElseGet(() -> createStudentAccount(row.fullName(), row.email(), row.ra()));
-
+                User student = findOrCreateStudent(row.fullName(), row.email(), row.ra());
+                
                 if (enroll(offer, student)) {
                     enrolled++;
                 }
@@ -265,6 +255,28 @@ public class SecretaryOfferService {
         return offerStudentRepository.findById(id)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Aluno da oferta não encontrado."));
+    }
+
+    /**
+     * Busca o aluno pelo e-mail ou cria a conta dele (S.02 RN-2/RN-3).
+     * Usado tanto no cadastro manual quanto na importação por CSV, para que
+     * os dois caminhos apliquem as mesmas validações.
+     */
+    private User findOrCreateStudent(String fullName, String email, String ra) {
+        User student = userRepository.findByEmail(email).orElse(null);
+
+        if (student == null) {
+            if (userRepository.existsByUsername(email)) {
+                throw new IllegalArgumentException("Já existe um usuário com este e-mail.");
+            }
+            return createStudentAccount(fullName, email, ra);
+        }
+
+        if (student.getRole() != UserRole.ALUNO) {
+            throw new IllegalArgumentException("O e-mail informado pertence a um usuário que não é aluno.");
+        }
+
+        return student;
     }
 
     private User createStudentAccount(String fullName, String email, String ra) {
